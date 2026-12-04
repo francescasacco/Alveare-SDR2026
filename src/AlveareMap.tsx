@@ -1,7 +1,37 @@
-import React, { useEffect, useRef, useState } from 'react'
-import alveareSvg from './assets/alveare.svg'
-import { logos } from './logos'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { Edition } from './editions'
 import Tooltip from './Tooltip'
+
+const FIT_PADDING = 0.02
+
+const fitViewBoxToContent = (container: HTMLElement): string | null => {
+  const svgEl = container.querySelector('svg')
+  const ctm = svgEl?.getScreenCTM()
+  const borders = container.querySelectorAll<SVGGraphicsElement>('.hex-border')
+  if (!svgEl || !ctm || borders.length === 0) return null
+
+  container.classList.add('measuring')
+  const toUser = ctm.inverse()
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  borders.forEach(el => {
+    const r = el.getBoundingClientRect()
+    for (const [x, y] of [[r.left, r.top], [r.right, r.bottom]]) {
+      const p = new DOMPoint(x, y).matrixTransform(toUser)
+      minX = Math.min(minX, p.x)
+      minY = Math.min(minY, p.y)
+      maxX = Math.max(maxX, p.x)
+      maxY = Math.max(maxY, p.y)
+    }
+  })
+  container.classList.remove('measuring')
+
+  const pad = Math.max(maxX - minX, maxY - minY) * FIT_PADDING
+  const w = maxX - minX + pad * 2
+  const h = maxY - minY + pad * 2
+  if (!(w > 0 && h > 0)) return null
+  svgEl.setAttribute('viewBox', `${minX - pad} ${minY - pad} ${w} ${h}`)
+  return `${w} / ${h}`
+}
 
 interface TooltipState {
   label: string
@@ -57,19 +87,26 @@ function pathCentroid(d: string): { cx: number; cy: number } | null {
   }
 }
 
-const AlveareMap: React.FC = () => {
+const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
+  const { logos } = edition
   const containerRef = useRef<HTMLDivElement>(null)
-  const [svgText, setSvgText] = useState<string | null>(null)
+  const [svg, setSvg] = useState<{ markup: string; aspectRatio: string } | null>(null)
+  const svgText = svg?.markup ?? null
+  const [fittedRatio, setFittedRatio] = useState<string | null>(null)
   const [tooltip, setTooltip] = useState<TooltipState | null>(null)
   useEffect(() => {
-    fetch(alveareSvg)
+    let cancelled = false
+    setSvg(null)
+    setFittedRatio(null)
+    fetch(edition.svg)
       .then(r => r.text())
       .then(text => {
         const parser = new DOMParser()
         const doc = parser.parseFromString(text, 'image/svg+xml')
         const svgEl = doc.documentElement
         svgEl.setAttribute('width', '100%')
-        svgEl.removeAttribute('height')
+        svgEl.setAttribute('height', '100%')
+        svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet')
         svgEl.setAttribute('overflow', 'visible')
         Array.from(svgEl.children).forEach(child => {
           child.removeAttribute('clip-path')
@@ -77,20 +114,21 @@ const AlveareMap: React.FC = () => {
         })
 
         const vb = (svgEl.getAttribute('viewBox') ?? '0 0 810 1012.49997').split(' ').map(Number)
-        const cropTop = 127
-        const cropBottom = 137
-        svgEl.setAttribute('viewBox', `${vb[0]} ${vb[1] + cropTop} ${vb[2]} ${vb[3] - cropTop - cropBottom}`)
+        const { top: cropTop, bottom: cropBottom } = edition.crop
+        const croppedHeight = vb[3] - cropTop - cropBottom
+        svgEl.setAttribute('viewBox', `${vb[0]} ${vb[1] + cropTop} ${vb[2]} ${croppedHeight}`)
 
         const centerX = logos.reduce((s, l) => s + l.cx, 0) / logos.length
         const centerY = logos.reduce((s, l) => s + l.cy, 0) / logos.length
 
-        const yellowPaths = Array.from(
-          doc.querySelectorAll<SVGPathElement>('path[fill="#ffb200"]')
+        const borderPaths = Array.from(
+          doc.querySelectorAll<SVGPathElement>(`path[fill="${edition.hexBorderFill}"]`)
         )
 
         const wrapperEntries: Array<{ wrapper: Element; angle: number }> = []
 
-        yellowPaths.forEach(path => {
+        borderPaths.forEach(path => {
+          path.setAttribute('class', 'hex-border')
           const borderClip = path.parentElement
           const imageClip = borderClip?.previousElementSibling
           if (!borderClip || !imageClip) return
@@ -127,25 +165,36 @@ const AlveareMap: React.FC = () => {
           wrapper.setAttribute('style', `animation-delay: ${i * 25}ms`)
         })
 
-        const hex16 = svgEl.querySelector('[data-logo-id="16"]')
-        if (hex16) {
-          const imgs = hex16.querySelectorAll('image')
+        edition.imageOverrides.forEach(({ logoId, href, rotate }) => {
+          const hex = svgEl.querySelector(`[data-logo-id="${logoId}"]`)
+          if (!hex) return
+          const imgs = hex.querySelectorAll('image')
           imgs.forEach(img => {
-            img.setAttribute('href', '/HOD_Logo.jpg')
-            img.setAttribute('xlink:href', '/HOD_Logo.jpg')
+            img.setAttribute('href', href)
+            img.setAttribute('xlink:href', href)
             const x = parseFloat(img.getAttribute('x') || '0')
             const y = parseFloat(img.getAttribute('y') || '0')
             const w = parseFloat(img.getAttribute('width') || '0')
             const h = parseFloat(img.getAttribute('height') || '0')
             const cx = x + w / 2
             const cy = y + h / 2
-            img.setAttribute('transform', `rotate(180 ${cx} ${cy})`)
+            img.setAttribute('transform', `rotate(${rotate} ${cx} ${cy})`)
+          })
+        })
+
+        if (!cancelled) {
+          setSvg({
+            markup: new XMLSerializer().serializeToString(svgEl),
+            aspectRatio: `${vb[2]} / ${croppedHeight}`,
           })
         }
-
-        setSvgText(new XMLSerializer().serializeToString(svgEl))
       })
-  }, [])
+    return () => { cancelled = true }
+  }, [edition, logos])
+
+  useLayoutEffect(() => {
+    if (svgText && containerRef.current) setFittedRatio(fitViewBoxToContent(containerRef.current))
+  }, [svgText])
 
   useEffect(() => {
     if (!svgText || !containerRef.current) return
@@ -156,7 +205,7 @@ const AlveareMap: React.FC = () => {
       })
     }, maxDelay)
     return () => clearTimeout(timer)
-  }, [svgText])
+  }, [svgText, logos])
 
   const getLogo = (target: EventTarget) => {
     const g = (target as Element).closest('[data-logo-id]')
@@ -180,8 +229,15 @@ const AlveareMap: React.FC = () => {
     setTooltip({ label: logo.label, x: e.clientX, y: e.clientY })
   }
 
-  if (svgText === null) {
-    return <div style={{ width: '100%', aspectRatio: '810 / 748' }} />
+  const boxStyle: React.CSSProperties = {
+    width: '100%',
+    aspectRatio: fittedRatio ?? svg?.aspectRatio ?? edition.aspectRatio,
+    flex: '0 1 auto',
+    minHeight: 0,
+  }
+
+  if (svg === null) {
+    return <div style={boxStyle} />
   }
 
   return (
@@ -189,11 +245,11 @@ const AlveareMap: React.FC = () => {
       <div
         ref={containerRef}
         className="alveare-mount"
-        style={{ width: '100%' }}
+        style={boxStyle}
         onClick={handleClick}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTooltip(null)}
-        dangerouslySetInnerHTML={{ __html: svgText }}
+        dangerouslySetInnerHTML={{ __html: svg.markup }}
       />
       {tooltip && <Tooltip {...tooltip} />}
     </>

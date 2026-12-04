@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { fontFamily, useTheme } from './theme'
 
 const KONAMI = [
   'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
@@ -26,6 +27,9 @@ interface Drip {
   phase: 'growing' | 'falling' | 'shrinking'
 }
 
+const addStops = (grd: CanvasGradient, offsets: number[], colors: readonly string[]) =>
+  offsets.forEach((o, i) => grd.addColorStop(o, colors[i]))
+
 interface Ripple {
   x: number
   r: number
@@ -38,6 +42,9 @@ const KonamiEaster: React.FC = () => {
   const seqRef    = useRef<string[]>([])
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rafRef    = useRef<number | null>(null)
+  const { konami, typography } = useTheme()
+  const konamiFont = `${typography.konami.weight} 48px ${fontFamily(typography.konami)}`
+  const { text, honey } = konami
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -75,23 +82,22 @@ const KonamiEaster: React.FC = () => {
       ctx.save()
       ctx.textAlign    = 'center'
       ctx.textBaseline = 'middle'
-      ctx.font         = "48px 'Lilita One', cursive"
+      ctx.font         = konamiFont
 
-      const lines = ['PARTE DELLA CIURMA', "PARTE DELL'ALVEARE"]
-      const ys    = [72, 128]
+      const { lines } = konami
+      const lineGap = 56
+      const firstY  = 100 - ((lines.length - 1) * lineGap) / 2
 
       for (let i = 0; i < lines.length; i++) {
-        const y = ys[i]
+        const y = firstY + i * lineGap
         const grd = ctx.createLinearGradient(0, y - 28, 0, y + 28)
-        grd.addColorStop(0,    '#ffe566')
-        grd.addColorStop(0.45, '#ffb200')
-        grd.addColorStop(1,    '#cc6600')
+        addStops(grd, [0, 0.45, 1], text.gradient)
 
         ctx.save()
-        ctx.shadowColor  = 'rgba(255, 170, 0, 0.85)'
+        ctx.shadowColor  = text.glow
         ctx.shadowBlur   = 22
         ctx.shadowOffsetY = 2
-        ctx.strokeStyle  = '#1a0050'
+        ctx.strokeStyle  = text.stroke
         ctx.lineWidth    = 5
         ctx.strokeText(lines[i], CW / 2, y)
         ctx.fillStyle    = grd
@@ -109,10 +115,9 @@ const KonamiEaster: React.FC = () => {
       const bot = top + stalH
 
       const grd = ctx.createLinearGradient(x - hw, top, x + hw, top)
-      grd.addColorStop(0,    'rgba(160, 72, 0, 0.72)')
-      grd.addColorStop(0.30, 'rgba(255, 185, 0, 0.95)')
-      grd.addColorStop(0.55, 'rgba(255, 210, 30, 0.92)')
-      grd.addColorStop(1,    'rgba(160, 72, 0, 0.72)')
+      addStops(grd, [0, 0.30, 0.55, 1], [
+        honey.stalactiteEdge, honey.stalactiteBody, honey.stalactiteHighlight, honey.stalactiteEdge,
+      ])
 
       ctx.beginPath()
       ctx.moveTo(x - hw, top)
@@ -126,7 +131,7 @@ const KonamiEaster: React.FC = () => {
       ctx.beginPath()
       ctx.moveTo(x - hw * 0.15, top)
       ctx.bezierCurveTo(x - hw * 0.08, top + stalH * 0.45, x - hw * 0.08, top + stalH * 0.65, x + hw * 0.05, bot - 3)
-      ctx.strokeStyle  = 'rgba(255, 245, 160, 0.32)'
+      ctx.strokeStyle  = honey.stalactiteShine
       ctx.lineWidth    = hw * 0.45
       ctx.lineCap      = 'round'
       ctx.stroke()
@@ -150,7 +155,7 @@ const KonamiEaster: React.FC = () => {
       ctx.beginPath()
       ctx.moveTo(d.x, threadTop)
       ctx.quadraticCurveTo(d.x + Math.sin(progress * Math.PI) * 2, (threadTop + threadBot) / 2, d.x, threadBot)
-      ctx.strokeStyle = `rgba(255, 175, 0, ${alpha})`
+      ctx.strokeStyle = `rgba(${honey.threadRgb}, ${alpha})`
       ctx.lineWidth   = threadW
       ctx.lineCap     = 'round'
       ctx.stroke()
@@ -165,9 +170,7 @@ const KonamiEaster: React.FC = () => {
       const rw = dropR / Math.sqrt(stretch)
 
       const grd = ctx.createRadialGradient(x - rw * 0.28, dropY - rh * 0.15, rw * 0.05, x, dropY + rh * 0.15, rw * 1.7)
-      grd.addColorStop(0,    'rgba(255, 235, 110, 0.98)')
-      grd.addColorStop(0.38, 'rgba(255, 155, 0,  0.95)')
-      grd.addColorStop(1,    'rgba(130, 55,  0,  0.88)')
+      addStops(grd, [0, 0.38, 1], honey.drop)
 
       ctx.save()
       ctx.beginPath()
@@ -180,7 +183,7 @@ const KonamiEaster: React.FC = () => {
 
       ctx.beginPath()
       ctx.ellipse(x - rw * 0.3, dropY - rh * 0.05, rw * 0.22, rh * 0.18, -0.35, 0, Math.PI * 2)
-      ctx.fillStyle = 'rgba(255, 248, 200, 0.52)'
+      ctx.fillStyle = honey.dropShine
       ctx.fill()
       ctx.restore()
     }
@@ -189,10 +192,7 @@ const KonamiEaster: React.FC = () => {
       const t = nowMs / 1000
 
       const poolGrd = ctx.createLinearGradient(0, POOL_Y, 0, CH)
-      poolGrd.addColorStop(0,    'rgba(255, 172, 0, 0.92)')
-      poolGrd.addColorStop(0.10, 'rgba(210, 118, 0, 0.95)')
-      poolGrd.addColorStop(0.50, 'rgba(128, 56,  0, 0.98)')
-      poolGrd.addColorStop(1,    'rgba(64,  24,  0, 1)')
+      addStops(poolGrd, [0, 0.10, 0.50, 1], honey.pool)
 
       ctx.beginPath()
       ctx.moveTo(0, POOL_Y)
@@ -211,9 +211,7 @@ const KonamiEaster: React.FC = () => {
 
       const shimCX = CW * 0.5 + Math.sin(t * 0.35) * CW * 0.28
       const shimGrd = ctx.createLinearGradient(shimCX - CW * 0.22, 0, shimCX + CW * 0.22, 0)
-      shimGrd.addColorStop(0,    'rgba(255, 240, 130, 0)')
-      shimGrd.addColorStop(0.5,  'rgba(255, 240, 130, 0.16)')
-      shimGrd.addColorStop(1,    'rgba(255, 240, 130, 0)')
+      addStops(shimGrd, [0, 0.5, 1], [0, 0.16, 0].map(a => `rgba(${honey.shimmerRgb}, ${a})`))
 
       ctx.save()
       ctx.beginPath()
@@ -234,14 +232,14 @@ const KonamiEaster: React.FC = () => {
         const alpha = (1 - rp.life) * 0.7
         ctx.beginPath()
         ctx.ellipse(rp.x, POOL_Y, rp.r, rp.r * 0.20, 0, 0, Math.PI * 2)
-        ctx.strokeStyle = `rgba(255, 215, 70, ${alpha})`
+        ctx.strokeStyle = `rgba(${honey.rippleRgb}, ${alpha})`
         ctx.lineWidth   = 2
         ctx.stroke()
 
         if (rp.r > 14) {
           ctx.beginPath()
           ctx.ellipse(rp.x, POOL_Y, rp.r * 0.52, rp.r * 0.10, 0, 0, Math.PI * 2)
-          ctx.strokeStyle = `rgba(255, 215, 70, ${alpha * 0.45})`
+          ctx.strokeStyle = `rgba(${honey.rippleRgb}, ${alpha * 0.45})`
           ctx.lineWidth   = 1.2
           ctx.stroke()
         }
@@ -251,10 +249,10 @@ const KonamiEaster: React.FC = () => {
     function drawUI() {
       ctx.save()
       ctx.font         = "13px 'Segoe UI', sans-serif"
-      ctx.fillStyle    = 'rgba(255, 200, 80, 0.4)'
+      ctx.fillStyle    = konami.creditColor
       ctx.textAlign    = 'right'
       ctx.textBaseline = 'bottom'
-      ctx.fillText('By Francesca "Leia" Sacco', CW - 10, CH - 7)
+      ctx.fillText(konami.credit, CW - 10, CH - 7)
       ctx.restore()
     }
 
@@ -328,7 +326,7 @@ const KonamiEaster: React.FC = () => {
 
     rafRef.current = requestAnimationFrame(frame)
     return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }
-  }, [show])
+  }, [show, konami, konamiFont])
 
   if (!show) return null
 
@@ -339,7 +337,7 @@ const KonamiEaster: React.FC = () => {
         position:        'fixed',
         inset:           0,
         zIndex:          9999,
-        background:      'radial-gradient(ellipse at center, rgba(46,8,112,0.95) 0%, rgba(8,0,24,0.98) 70%)',
+        background:      konami.overlayBackground,
         backdropFilter:  'blur(8px)',
         display:         'flex',
         alignItems:      'center',

@@ -1,10 +1,4 @@
-export interface LogoEntry {
-  id: number
-  cx: number
-  cy: number
-  label: string
-  url: string
-}
+import type { LogoEntry } from '../types'
 
 export const logos: LogoEntry[] = [
   { id:  1, cx: 273.5, cy:  58.6, label: 'The Agency',                            url: 'https://linktr.ee/theagencyitalia' },

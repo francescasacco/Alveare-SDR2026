@@ -1,4 +1,4 @@
-# Alveare SDR 2026 — App React + TypeScript
+# Alveare SDR — App React + TypeScript
 
 App web che mostra l'immagine "Alveare" con tutti i loghi delle associazioni **cliccabili**.  
 Deploy pronto per **Vercel** (o qualsiasi host statico).
@@ -27,27 +27,71 @@ Apri il browser su **http://localhost:5173** — l'app si aggiorna in tempo real
 
 ---
 
-## Configurare i link delle associazioni
+## Edizioni (SVG e associazioni)
 
-Apri **`src/logos.ts`** — è l'unico file da modificare.  
-Sostituisci `'#'` con gli URL reali per ogni associazione:
+Ogni edizione ha la sua cartella in **`src/editions/<tema>-<anno>/`**, per esempio `summer-2026/`:
 
-```ts
-{ id: 1, cx: 273.5, cy: 58.6, label: 'Nome Associazione', url: 'https://linktr.ee/...' },
+```
+src/editions/summer-2026/
+├── alveare.svg   ← immagine dell'alveare di quell'edizione
+├── logos.ts      ← associazioni (label, link, coordinate del centro dell'esagono)
+└── index.ts      ← parametri dell'edizione
 ```
 
-I loghi sono numerati **dall'alto verso il basso, da sinistra a destra**.  
-Salva il file: la preview si aggiorna istantaneamente.
+`index.ts`:
+
+```ts
+import { defineEdition } from '../define'
+import svg from './alveare.svg'
+import { logos } from './logos'
+
+export default defineEdition({
+  theme: 'winter',
+  year: 2026,
+  svg,
+  logos,
+  crop: { top: 127, bottom: 137 },
+  aspectRatio: '810 / 748',
+  imageOverrides: [],
+})
+```
+
+Le cartelle vengono registrate automaticamente: per una nuova edizione basta crearne una.
+Se l'edizione dell'anno in corso non esiste ancora, viene mostrata la più recente disponibile.
+
+In `logos.ts` ogni esagono ha `cx`/`cy` (coordinate del centro nell'SVG), `label` e `url`.
+I loghi sono numerati **dall'alto verso il basso, da sinistra a destra**.
+
+---
+
+## Temi stagionali
+
+Il tema cambia **automaticamente** in base alla data:
+
+| Tema     | Periodo                  | Anno dell'edizione                         |
+|----------|--------------------------|--------------------------------------------|
+| `summer` | 1 giugno → 30 novembre   | anno corrente                              |
+| `winter` | 1 dicembre → 31 maggio   | anno di dicembre (gen–mag usano l'anno prima) |
+
+L'anno nei testi è dinamico: in `texts` si usa il segnaposto `{year}`. Il titolo della scheda del browser usa anche `{edition}` (`editionName` del tema: "Summer Edition" / "Winter Edition").
+
+- **`src/theme/config.ts`** — calendario (`THEME_SCHEDULE`), tema di fallback, parametri URL
+- **`src/theme/themes.ts`** — definizione dei temi: `baseTheme` contiene i valori comuni, ogni tema dichiara solo ciò che cambia (colori, decorazioni, easter egg). La tipografia invece è sempre specifica di ogni tema (`summerTypography`, `winterTypography`): famiglia, peso, dimensione, spaziatura e origine del font (Google Fonts, file locale o font di sistema), caricati in automatico
+- **`src/theme/types.ts`** — tutte le opzioni disponibili
+
+Per forzare tema/anno (anteprima o deploy):
+- URL: `http://localhost:5173/?theme=winter&year=2026`
+- Variabili d'ambiente: `VITE_THEME=winter VITE_YEAR=2026 npm run dev` (o nelle env di Vercel)
 
 ---
 
 ## Come funziona
 
-- **`src/logos.ts`** — dati di configurazione (label + URL per ogni esagono)
-- **`src/HexOverlay.tsx`** — SVG sovrapposto all'immagine con aree ellittiche trasparenti e cliccabili
+- **`src/editions/`** — SVG e associazioni di ogni edizione (vedi sopra)
+- **`src/AlveareMap.tsx`** — carica l'SVG dell'alveare e rende cliccabili gli esagoni
+- **`src/theme/`** — temi stagionali (vedi sopra)
 - **`src/Tooltip.tsx`** — tooltip che appare sull'hover
 - **`src/App.tsx`** — layout principale
-- **`src/assets/alveare.svg`** — l'immagine originale (non modificare)
 
 ---
 
@@ -65,7 +109,7 @@ Salva il file: la preview si aggiorna istantaneamente.
    ```
 2. Vai su [vercel.com](https://vercel.com) → **Add New Project** → seleziona il repository.
 3. Vercel rileva automaticamente Vite. Clicca **Deploy**.
-4. Per aggiornare i link: modifica `src/logos.ts`, fai commit e push → Vercel rideploya in automatico.
+4. Per aggiornare i link: modifica `src/editions/<edizione>/logos.ts`, fai commit e push → Vercel rideploya in automatico.
 
 ### Metodo B — Deploy diretto da terminale
 
@@ -94,11 +138,17 @@ alveare-app/
 │   └── favicon.svg
 ├── src/
 │   ├── assets/
-│   │   └── alveare.svg          ← immagine originale
 │   ├── App.tsx                  ← layout principale
-│   ├── HexOverlay.tsx           ← hotspot cliccabili
+│   ├── theme/                   ← ⭐ temi stagionali e calendario
+│   ├── AlveareMap.tsx           ← esagoni cliccabili
+│   ├── BeeWander.tsx            ← api animate
+│   ├── CornerDecor.tsx          ← decorazioni negli angoli (favi, fiocchi)
+│   ├── HoneycombDecor.tsx       ← favi decorativi
+│   ├── SnowflakeCluster.tsx     ← fiocchi di neve
+│   ├── ParticleLayer.tsx        ← neve / particelle
+│   ├── KonamiEaster.tsx         ← easter egg
 │   ├── Tooltip.tsx              ← tooltip hover
-│   ├── logos.ts                 ← ⭐ MODIFICA QUI i link
+│   ├── editions/                ← ⭐ SVG e associazioni per edizione
 │   ├── main.tsx
 │   ├── index.css
 │   └── vite-env.d.ts

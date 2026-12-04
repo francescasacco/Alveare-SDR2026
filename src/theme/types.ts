@@ -69,19 +69,27 @@ export interface HoneycombDecorConfig {
   bleed: number
   maxWidth?: string
   offset?: { x: number; y: number }
+  mobile?: Partial<Pick<HoneycombDecorConfig, 'radius' | 'rows' | 'cols' | 'strokeWidth' | 'bleed' | 'maxWidth' | 'offset'>>
 }
 
-export interface SnowflakeClusterConfig {
-  kind: 'snowflakes'
-  corner: Corner
+export interface SnowflakeLayout {
+  anchor?: { to: 'header'; offsetBottom: number }
   width: string
   viewBox: [width: number, height: number]
-  color: string
   haze: string | null
+  hazeWidth: number
   hazeOpacity: number
   fade: number
+  fadeTop?: number
   flakes: Array<{ x: number; y: number; size: number; opacity: number }>
   dots: Array<{ x: number; y: number; size: number; blur: boolean }>
+}
+
+export interface SnowflakeClusterConfig extends SnowflakeLayout {
+  kind: 'snowflakes'
+  corner: Corner
+  color: string
+  mobile?: SnowflakeLayout
 }
 
 export type DecorConfig = HoneycombDecorConfig | SnowflakeClusterConfig
@@ -96,6 +104,7 @@ export interface ParticlesConfig {
   drift: number
   minOpacity: number
   maxOpacity: number
+  mobile?: Partial<Pick<ParticlesConfig, 'count' | 'minSize' | 'maxSize'>>
 }
 
 export interface KonamiTheme {

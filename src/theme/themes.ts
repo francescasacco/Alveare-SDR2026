@@ -26,11 +26,13 @@ const bottomHoneycombs: DecorConfig[] = [
     kind: 'honeycomb', corner: 'bottom-left', radius: 17, rows: 11, cols: 8,
     strokeWidth: 1.5, opacity: 0.9, fillOpacity: 0,
     fill: 'none', shape: 'staircase', bleed: 8, maxWidth: '42vw',
+    mobile: { radius: 14, rows: 8, cols: 6, maxWidth: undefined },
   },
   {
     kind: 'honeycomb', corner: 'bottom-right', radius: 17, rows: 6, cols: 6,
     strokeWidth: 1.5, opacity: 0.9, fillOpacity: 0,
     fill: 'none', shape: 'staircase', bleed: 0, maxWidth: '30vw', offset: { x: 0, y: 26 },
+    mobile: { radius: 14, rows: 6, cols: 6, maxWidth: undefined, offset: { x: 0, y: 22 } },
   },
 ]
 
@@ -93,6 +95,7 @@ const winterSnow: SnowflakeClusterConfig = {
   viewBox: [280, 290],
   color: '#ffffff',
   haze: 'M 20 40 Q 55 150 165 175 T 285 295',
+  hazeWidth: 38,
   hazeOpacity: 0.2,
   fade: 0.35,
   flakes: [
@@ -115,6 +118,39 @@ const winterSnow: SnowflakeClusterConfig = {
     { x: 237, y: 227, size: 6, blur: true },
     { x: 227, y: 262, size: 6, blur: true },
   ],
+  mobile: {
+    anchor: { to: 'header', offsetBottom: 44 },
+    width: '46vw',
+    viewBox: [200, 250],
+    haze: 'M 48 0 Q 10 40 12 100 C 13 140 16 160 22 172 Q 44 238 200 236',
+    hazeWidth: 24,
+    hazeOpacity: 0.22,
+    fade: 0.12,
+    fadeTop: 0.2,
+    flakes: [
+      { x: 34, y: 22, size: 18, opacity: 0.9 },
+      { x: 14, y: 70, size: 24, opacity: 1 },
+      { x: 14, y: 118, size: 18, opacity: 0.85 },
+      { x: 24, y: 166, size: 22, opacity: 0.95 },
+      { x: 56, y: 208, size: 22, opacity: 1 },
+      { x: 104, y: 228, size: 20, opacity: 0.85 },
+      { x: 154, y: 236, size: 16, opacity: 0.7 },
+    ],
+    dots: [
+      { x: 54, y: 10, size: 2.5, blur: false },
+      { x: 30, y: 48, size: 2, blur: false },
+      { x: 6, y: 96, size: 3, blur: false },
+      { x: 30, y: 146, size: 2, blur: false },
+      { x: 38, y: 194, size: 2, blur: false },
+      { x: 80, y: 222, size: 2.5, blur: false },
+      { x: 128, y: 234, size: 2, blur: false },
+      { x: 178, y: 238, size: 2, blur: false },
+      { x: 50, y: 34, size: 7, blur: true },
+      { x: 40, y: 168, size: 8, blur: true },
+      { x: 76, y: 212, size: 9, blur: true },
+      { x: 186, y: 232, size: 7, blur: true },
+    ],
+  },
 }
 
 const systemSans: FontSpec = {
@@ -210,6 +246,7 @@ export const themes = {
       drift: 0.4,
       minOpacity: 0.3,
       maxOpacity: 0.7,
+      mobile: { count: 45, minSize: 1.2, maxSize: 3.2 },
     },
     konami: {
       overlayBackground: 'radial-gradient(ellipse at center, rgba(152,14,30,0.95) 0%, rgba(30,0,6,0.98) 70%)',

@@ -4,6 +4,8 @@ import Bees from './BeeWander'
 import CornerDecor from './CornerDecor'
 import KonamiEaster from './KonamiEaster'
 import ParticleLayer from './ParticleLayer'
+import { HeaderSnow } from './SnowflakeCluster'
+import { PAGE_GUTTER } from './corners'
 import { fontStyle, themeVar, useSeason } from './theme'
 
 const App: React.FC = () => {
@@ -12,6 +14,7 @@ const App: React.FC = () => {
 
   return (
     <div
+      className="page"
       style={{
         height: '100dvh',
         position: 'relative',
@@ -19,8 +22,7 @@ const App: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
+        padding: PAGE_GUTTER,
         ...fontStyle(typography.body),
         overflow: 'auto',
       }}
@@ -33,7 +35,11 @@ const App: React.FC = () => {
         <CornerDecor key={`${theme.id}-${i}`} config={cfg} />
       ))}
 
-      <header style={{ textAlign: 'center', marginBottom: 8, position: 'relative', zIndex: 1, flexShrink: 0 }}>
+      <header
+        className="page-header"
+        style={{ textAlign: 'center', position: 'relative', zIndex: 1, flexShrink: 0, width: '100%' }}
+      >
+        <HeaderSnow decor={decor} />
         <h1
           style={{
             ...fontStyle(typography.title),
@@ -84,9 +90,9 @@ const App: React.FC = () => {
       </div>
 
       <footer
+        className="page-footer"
         style={{
           ...fontStyle(typography.body),
-          marginTop: 8,
           color: themeVar('footer'),
           textAlign: 'center',
           position: 'relative',

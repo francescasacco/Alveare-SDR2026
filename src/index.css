@@ -103,7 +103,44 @@ body {
   }
 }
 
+.decor-mobile {
+  display: none;
+}
+
+.page {
+  justify-content: center;
+}
+
+.page-header {
+  margin-bottom: 8px;
+}
+
+.page-footer {
+  margin-top: 8px;
+}
+
 @media (max-width: 600px) {
+  .page {
+    justify-content: flex-start;
+  }
+
+  .page-header {
+    margin-top: 7vh;
+    margin-bottom: 5vh;
+  }
+
+  .page-footer {
+    margin-top: 4vh;
+  }
+
+  .decor-desktop {
+    display: none;
+  }
+
+  .decor-mobile {
+    display: block;
+  }
+
   .corner-decor {
     transform: scale(0.75);
     transform-origin: inherit;

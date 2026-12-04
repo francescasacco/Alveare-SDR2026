@@ -1,6 +1,6 @@
 import React from 'react'
-import { cornerStyle, parseCorner } from './corners'
-import type { SnowflakeClusterConfig } from './theme'
+import { cornerStyle, PAGE_GUTTER, parseCorner } from './corners'
+import type { Corner, DecorConfig, SnowflakeClusterConfig, SnowflakeLayout } from './theme'
 
 const ARMS = Array.from({ length: 6 }, (_, i) => i * 60)
 
@@ -19,31 +19,46 @@ const Snowflake: React.FC<{ x: number; y: number; size: number; opacity: number;
   </g>
 )
 
-const SnowflakeCluster: React.FC<{ config: SnowflakeClusterConfig }> = ({ config }) => {
-  const [vbW, vbH] = config.viewBox
-  const blurId = `snow-blur-${config.corner}`
-  const hazeId = `snow-haze-${config.corner}`
-  const fadeXId = `snow-fade-x-${config.corner}`
-  const fadeYId = `snow-fade-y-${config.corner}`
-  const fadeStart = 1 - config.fade
+const SnowLayer: React.FC<{
+  id: string
+  className: string
+  corner: Corner
+  color: string
+  layout: SnowflakeLayout
+}> = ({ id, className, corner, color, layout }) => {
+  const [vbW, vbH] = layout.viewBox
+  const blurId = `${id}-blur`
+  const hazeId = `${id}-haze`
+  const fadeXId = `${id}-fade-x`
+  const fadeYId = `${id}-fade-y`
+  const fadeStart = 1 - layout.fade
   const maskBounds = { x: -vbW, y: -vbH, width: vbW * 3, height: vbH * 3 }
-  const { vertical, horizontal } = parseCorner(config.corner)
+  const { vertical, horizontal } = parseCorner(corner)
   const sx = horizontal === 'right' ? -1 : 1
   const sy = vertical === 'bottom' ? -1 : 1
   const mirror = `translate(${sx < 0 ? vbW : 0} ${sy < 0 ? vbH : 0}) scale(${sx} ${sy})`
+  const placement: React.CSSProperties = layout.anchor
+    ? {
+        position: 'absolute',
+        bottom: -layout.anchor.offsetBottom,
+        [horizontal]: -PAGE_GUTTER,
+        pointerEvents: 'none',
+        zIndex: -1,
+      }
+    : cornerStyle(corner)
 
   return (
     <svg
-      className="corner-decor"
+      className={className}
       viewBox={`0 0 ${vbW} ${vbH}`}
-      style={{ ...cornerStyle(config.corner), width: config.width, height: 'auto' }}
+      style={{ ...placement, width: layout.width, height: 'auto' }}
       aria-hidden="true"
     >
       <defs>
         <filter id={blurId} x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="1.6" />
         </filter>
-        <filter id={hazeId} x="-50%" y="-50%" width="200%" height="200%">
+        <filter id={hazeId} filterUnits="userSpaceOnUse" {...maskBounds}>
           <feGaussianBlur stdDeviation="14" />
         </filter>
         <linearGradient id={`${fadeXId}-g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={vbW} y2="0">
@@ -51,6 +66,8 @@ const SnowflakeCluster: React.FC<{ config: SnowflakeClusterConfig }> = ({ config
           <stop offset="1" stopColor="#000" />
         </linearGradient>
         <linearGradient id={`${fadeYId}-g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={vbH}>
+          {layout.fadeTop ? <stop offset="0" stopColor="#000" /> : null}
+          {layout.fadeTop ? <stop offset={layout.fadeTop} stopColor="#fff" /> : null}
           <stop offset={fadeStart} stopColor="#fff" />
           <stop offset="1" stopColor="#000" />
         </linearGradient>
@@ -65,26 +82,26 @@ const SnowflakeCluster: React.FC<{ config: SnowflakeClusterConfig }> = ({ config
       <g transform={mirror}>
         <g mask={`url(#${fadeXId})`}>
           <g mask={`url(#${fadeYId})`}>
-            {config.haze && (
+            {layout.haze && (
               <path
-                d={config.haze}
+                d={layout.haze}
                 fill="none"
-                stroke={config.color}
-                strokeWidth="38"
+                stroke={color}
+                strokeWidth={layout.hazeWidth}
                 strokeLinecap="round"
-                opacity={config.hazeOpacity}
+                opacity={layout.hazeOpacity}
                 filter={`url(#${hazeId})`}
               />
             )}
 
-            <g stroke={config.color} strokeWidth="6" strokeLinecap="round">
-              {config.flakes.map((f, i) => (
+            <g stroke={color} strokeWidth="6" strokeLinecap="round">
+              {layout.flakes.map((f, i) => (
                 <Snowflake key={i} {...f} delay={i * 0.9} />
               ))}
             </g>
 
-            <g fill={config.color}>
-              {config.dots.map((d, i) => (
+            <g fill={color}>
+              {layout.dots.map((d, i) => (
                 <circle
                   key={i}
                   className={d.blur ? undefined : 'snow-dot'}
@@ -103,5 +120,46 @@ const SnowflakeCluster: React.FC<{ config: SnowflakeClusterConfig }> = ({ config
     </svg>
   )
 }
+
+const SnowflakeCluster: React.FC<{ config: SnowflakeClusterConfig }> = ({ config }) => {
+  const { corner, color, mobile, ...desktop } = config
+  return (
+    <>
+      <SnowLayer
+        id={`snow-${corner}`}
+        className={mobile ? 'snow-layer decor-desktop' : 'snow-layer'}
+        corner={corner}
+        color={color}
+        layout={desktop}
+      />
+      {mobile && !mobile.anchor && (
+        <SnowLayer
+          id={`snow-${corner}-mobile`}
+          className="snow-layer decor-mobile"
+          corner={corner}
+          color={color}
+          layout={mobile}
+        />
+      )}
+    </>
+  )
+}
+
+export const HeaderSnow: React.FC<{ decor: DecorConfig[] }> = ({ decor }) => (
+  <>
+    {decor.map(cfg =>
+      cfg.kind === 'snowflakes' && cfg.mobile?.anchor?.to === 'header' ? (
+        <SnowLayer
+          key={cfg.corner}
+          id={`snow-${cfg.corner}-mobile`}
+          className="snow-layer decor-mobile"
+          corner={cfg.corner}
+          color={cfg.color}
+          layout={cfg.mobile}
+        />
+      ) : null,
+    )}
+  </>
+)
 
 export default SnowflakeCluster

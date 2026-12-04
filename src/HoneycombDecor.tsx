@@ -51,7 +51,7 @@ const mirror = (cell: Cell, cfg: HoneycombDecorConfig): Cell => {
   }
 }
 
-const HoneycombDecor: React.FC<{ config: HoneycombDecorConfig }> = ({ config: cfg }) => {
+const HoneycombLayer: React.FC<{ config: HoneycombDecorConfig; className: string }> = ({ config: cfg, className }) => {
   const W = cfg.radius * Math.sqrt(3)
   const { vertical, horizontal } = parseCorner(cfg.corner)
   const dx = horizontal === 'right' ? cfg.bleed : -cfg.bleed
@@ -65,7 +65,7 @@ const HoneycombDecor: React.FC<{ config: HoneycombDecorConfig }> = ({ config: cf
 
   return (
     <svg
-      className="corner-decor"
+      className={className}
       viewBox={`0 0 ${width} ${height}`}
       style={{
         ...cornerStyle(cfg.corner, cfg.offset),
@@ -91,6 +91,17 @@ const HoneycombDecor: React.FC<{ config: HoneycombDecorConfig }> = ({ config: cf
         ))}
       </g>
     </svg>
+  )
+}
+
+const HoneycombDecor: React.FC<{ config: HoneycombDecorConfig }> = ({ config }) => {
+  const { mobile, ...desktop } = config
+  if (!mobile) return <HoneycombLayer config={desktop} className="corner-decor" />
+  return (
+    <>
+      <HoneycombLayer config={desktop} className="corner-decor decor-desktop" />
+      <HoneycombLayer config={{ ...desktop, ...mobile }} className="decor-mobile" />
+    </>
   )
 }
 

@@ -1,6 +1,8 @@
 import type React from 'react'
 import type { Corner } from './theme'
 
+export const PAGE_GUTTER = 16
+
 export const parseCorner = (corner: Corner) => {
   const [vertical, horizontal] = corner.split('-') as ['top' | 'bottom', 'left' | 'right']
   return { vertical, horizontal }

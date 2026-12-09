@@ -1,4 +1,5 @@
 import coloProUrl from '../assets/Colo-Pro.otf'
+import winterSubtitleLettering from '../assets/lettering/winter-realta-partecipanti.svg'
 import type {
   DecorConfig,
   DeepPartial,
@@ -184,15 +185,16 @@ const summerTypography: ThemeTypography = {
 const winterTypography: ThemeTypography = {
   title: {
     family: 'Forum', fallback: 'serif', weight: 400, source: { type: 'google' },
-    size: 'clamp(1.8rem, 5vw, 2.8rem)', letterSpacing: '0.04em', lineHeight: 1.2, uppercase: true,
+    size: 'clamp(1.8rem, 5vw, 3.4rem)', letterSpacing: '0.04em', lineHeight: 1.2, uppercase: true,
   },
   tagline: {
-    family: 'Parisienne', fallback: 'cursive', weight: 400, source: { type: 'google' },
-    size: 'clamp(1.4rem, 4vw, 2.1rem)', lineHeight: 1.1,
+    family: 'Great Vibes', fallback: 'cursive', weight: 400, source: { type: 'google' },
+    size: 'clamp(1.4rem, 4vw, 2.5rem)', lineHeight: 1.1,
   },
   subtitle: {
     family: 'Forum', fallback: 'serif', weight: 400, source: { type: 'google' },
-    size: 'clamp(1.2rem, 3.1vw, 1.75rem)', letterSpacing: '0.05em', lineHeight: 1.2, uppercase: true,
+    size: 'clamp(1.2rem, 3.1vw, 2rem)', letterSpacing: '0.05em', lineHeight: 1.2, uppercase: true,
+    lettering: { src: winterSubtitleLettering, height: '0.8em' },
   },
   body: { ...systemSans, size: '0.72rem' },
   signature: { ...systemSans, size: '0.65rem' },
@@ -221,7 +223,7 @@ export const themes = {
       tagline: '{edition}',
     },
     colors: {
-      background: '#980e1e',
+      background: '#990d1e',
       title: '#ffffff',
       titleShadow: '0 0 8px rgba(255,255,255,0.85), 0 0 22px rgba(255,220,220,0.55), 0 0 40px rgba(255,180,180,0.35)',
       tagline: '#fff3f3',

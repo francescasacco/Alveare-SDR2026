@@ -87,6 +87,31 @@ function pathCentroid(d: string): { cx: number; cy: number } | null {
   }
 }
 
+const parseTransform = (value: string | null): DOMMatrix => {
+  const m = new DOMMatrix()
+  for (const [, name, raw] of (value ?? '').matchAll(/(\w+)\s*\(([^)]*)\)/g)) {
+    const a = (raw.match(/[-\d.e]+/g) ?? []).map(Number)
+    if (name === 'matrix') m.multiplySelf(new DOMMatrix(a))
+    else if (name === 'translate') m.translateSelf(a[0], a[1] ?? 0)
+    else if (name === 'scale') m.scaleSelf(a[0], a[1] ?? a[0])
+    else if (name === 'rotate') m.translateSelf(a[1] ?? 0, a[2] ?? 0).rotateSelf(a[0]).translateSelf(-(a[1] ?? 0), -(a[2] ?? 0))
+  }
+  return m
+}
+
+const rootMatrix = (el: Element): DOMMatrix => {
+  const chain: Element[] = []
+  for (let n: Element | null = el; n && n.tagName !== 'svg'; n = n.parentElement) chain.unshift(n)
+  return chain.reduce((m, n) => m.multiply(parseTransform(n.getAttribute('transform'))), new DOMMatrix())
+}
+
+const rootCentroid = (path: SVGPathElement) => {
+  const local = pathCentroid(path.getAttribute('d') ?? '')
+  if (!local) return null
+  const p = new DOMPoint(local.cx, local.cy).matrixTransform(rootMatrix(path))
+  return { cx: p.x, cy: p.y }
+}
+
 const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
   const { logos } = edition
   const containerRef = useRef<HTMLDivElement>(null)
@@ -114,6 +139,13 @@ const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
         })
 
         const vb = (svgEl.getAttribute('viewBox') ?? '0 0 810 1012.49997').split(' ').map(Number)
+        svgEl.querySelectorAll('mask[maskUnits="userSpaceOnUse"]:not([width])').forEach(mask => {
+          mask.setAttribute('x', String(vb[0]))
+          mask.setAttribute('y', String(vb[1]))
+          mask.setAttribute('width', String(vb[2]))
+          mask.setAttribute('height', String(vb[3]))
+        })
+
         const { top: cropTop, bottom: cropBottom } = edition.crop
         const croppedHeight = vb[3] - cropTop - cropBottom
         svgEl.setAttribute('viewBox', `${vb[0]} ${vb[1] + cropTop} ${vb[2]} ${croppedHeight}`)
@@ -133,7 +165,7 @@ const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
           const imageClip = borderClip?.previousElementSibling
           if (!borderClip || !imageClip) return
 
-          const center = pathCentroid(path.getAttribute('d') ?? '')
+          const center = rootCentroid(path)
           if (!center) return
 
           const logo = logos.reduce((best, curr) =>
@@ -150,6 +182,7 @@ const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
           borderClip.parentElement!.insertBefore(wrapper, imageClip)
           wrapper.appendChild(imageClip)
           wrapper.appendChild(borderClip)
+          for (let n = wrapper.parentElement; n && n !== svgEl; n = n.parentElement) n.removeAttribute('clip-path')
 
           if (!isEmpty) {
             const dx = logo.cx - centerX

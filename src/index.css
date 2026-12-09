@@ -112,6 +112,7 @@ body {
 }
 
 .page-header {
+  --subtitle-gap: 4px;
   margin-bottom: 8px;
 }
 
@@ -125,8 +126,9 @@ body {
   }
 
   .page-header {
+    --subtitle-gap: 3vh;
     margin-top: 7vh;
-    margin-bottom: 5vh;
+    margin-bottom: 8vh;
   }
 
   .page-footer {

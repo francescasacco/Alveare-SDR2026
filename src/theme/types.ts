@@ -42,6 +42,7 @@ export interface FontSpec {
   letterSpacing?: string
   lineHeight?: number
   uppercase?: boolean
+  lettering?: { src: string; height: string }
 }
 
 export interface ThemeTypography {

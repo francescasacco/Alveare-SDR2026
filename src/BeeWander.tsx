@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import beePng from './assets/bee.png'
+import { MAP_MAX_WIDTH } from './corners'
 
 interface BeeWanderConfig {
   zone: 'left' | 'right'
@@ -40,7 +41,7 @@ const BeeWander: React.FC<BeeWanderConfig> = ({
     const getZone = () => {
       const vw = window.innerWidth
       const vh = window.innerHeight
-      const containerW = Math.min(vw * 0.94, 880)
+      const containerW = Math.min(vw * 0.94, MAP_MAX_WIDTH)
       const centerL = (vw - containerW) / 2
       const centerR = centerL + containerW
       const pad = 15

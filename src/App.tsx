@@ -5,7 +5,8 @@ import CornerDecor from './CornerDecor'
 import KonamiEaster from './KonamiEaster'
 import ParticleLayer from './ParticleLayer'
 import { HeaderSnow } from './SnowflakeCluster'
-import { PAGE_GUTTER } from './corners'
+import ThemedText from './ThemedText'
+import { MAP_MAX_WIDTH, PAGE_GUTTER } from './corners'
 import { fontStyle, themeVar, useSeason } from './theme'
 
 const App: React.FC = () => {
@@ -40,44 +41,23 @@ const App: React.FC = () => {
         style={{ textAlign: 'center', position: 'relative', zIndex: 1, flexShrink: 0, width: '100%' }}
       >
         <HeaderSnow decor={decor} />
-        <h1
-          style={{
-            ...fontStyle(typography.title),
-            color: themeVar('title'),
-            textShadow: themeVar('titleShadow'),
-            margin: 0,
-          }}
-        >
+        <ThemedText as="h1" font={typography.title} color="title" shadow="titleShadow" margin={0}>
           {texts.title}
-        </h1>
+        </ThemedText>
         {texts.tagline && (
-          <p
-            style={{
-              ...fontStyle(typography.tagline),
-              color: themeVar('tagline'),
-              textShadow: themeVar('taglineShadow'),
-              margin: '2px 0 0',
-            }}
-          >
+          <ThemedText as="p" font={typography.tagline} color="tagline" shadow="taglineShadow" margin="2px 0 0">
             {texts.tagline}
-          </p>
+          </ThemedText>
         )}
-        <p
-          style={{
-            ...fontStyle(typography.subtitle),
-            color: themeVar('subtitle'),
-            textShadow: themeVar('subtitleShadow'),
-            margin: '4px 0 0',
-          }}
-        >
+        <ThemedText as="p" font={typography.subtitle} color="subtitle" shadow="subtitleShadow" margin="var(--subtitle-gap) 0 0">
           {texts.subtitle}
-        </p>
+        </ThemedText>
       </header>
 
       <div
         style={{
           width: '100%',
-          maxWidth: 'min(880px, 94vw)',
+          maxWidth: `min(${MAP_MAX_WIDTH}px, 94vw)`,
           position: 'relative',
           zIndex: 1,
           display: 'flex',

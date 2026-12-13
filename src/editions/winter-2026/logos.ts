@@ -5,6 +5,7 @@ export const logos: LogoEntry[] = [
   { id:  2, cx: 304.9, cy: 328.2, label: 'Gilda del Grifone Torino',   url: 'https://www.gildadelgrifonetorino.it/' },
   { id:  3, cx: 406.5, cy: 328.3, label: 'Sayonara Buttercat',         url: 'https://www.sayonarabuttercat.it/' },
   { id:  4, cx: 509.7, cy: 329.4, label: 'Salso Ludix',                url: 'https://salsoludix.it/' },
+  { id: 27, cx: 612.0, cy: 331.6, label: 'Gamers Hunter',              url: 'https://www.gamershunter.it/' },
 
   { id:  5, cx: 152.1, cy: 417.5, label: 'FE.LI.C.E.',                 url: '#' },
   { id:  6, cx: 254.1, cy: 417.5, label: 'Roma Roleplay',              url: 'https://www.romaroleplay.it/' },

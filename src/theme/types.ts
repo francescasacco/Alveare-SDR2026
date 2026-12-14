@@ -39,6 +39,7 @@ export interface FontSpec {
   weight: number
   source: FontSource
   size?: string
+  mobileSize?: string
   letterSpacing?: string
   lineHeight?: number
   uppercase?: boolean

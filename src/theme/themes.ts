@@ -24,23 +24,23 @@ const deepMerge = <T>(base: T, override: DeepPartial<NoInfer<T>>): T => {
 
 const bottomHoneycombs: DecorConfig[] = [
   {
-    kind: 'honeycomb', corner: 'bottom-left', radius: 17, rows: 11, cols: 8,
+    kind: 'honeycomb', corner: 'bottom-left', radius: 17, rows: 8, cols: 6,
     strokeWidth: 1.5, opacity: 0.9, fillOpacity: 0,
     fill: 'none', shape: 'staircase', bleed: 8, maxWidth: '42vw',
-    mobile: { radius: 14, rows: 8, cols: 6, maxWidth: undefined },
+    mobile: { radius: 14, rows: 7, cols: 5, maxWidth: undefined },
   },
   {
-    kind: 'honeycomb', corner: 'bottom-right', radius: 17, rows: 6, cols: 6,
+    kind: 'honeycomb', corner: 'bottom-right', radius: 17, rows: 5, cols: 5,
     strokeWidth: 1.5, opacity: 0.9, fillOpacity: 0,
     fill: 'none', shape: 'staircase', bleed: 0, maxWidth: '30vw', offset: { x: 0, y: 26 },
-    mobile: { radius: 14, rows: 6, cols: 6, maxWidth: undefined, offset: { x: 0, y: 22 } },
+    mobile: { radius: 14, rows: 5, cols: 5, maxWidth: undefined, offset: { x: 0, y: 22 } },
   },
 ]
 
 const baseTheme: Omit<Theme, 'id' | 'label' | 'editionName' | 'typography'> = {
   texts: {
     documentTitle: 'SDR {year} {edition} — Alveare delle Associazioni',
-    title: 'Solstizio di Ruolo {year}',
+    title: 'Solstizio\ndi Ruolo {year}',
     tagline: '',
     subtitle: 'Realtà partecipanti',
     footer: 'SDR {year} · Alveare delle Associazioni',
@@ -92,7 +92,7 @@ const baseTheme: Omit<Theme, 'id' | 'label' | 'editionName' | 'typography'> = {
 const winterSnow: SnowflakeClusterConfig = {
   kind: 'snowflakes',
   corner: 'top-left',
-  width: 'clamp(130px, 21vw, 290px)',
+  width: 'clamp(150px, 27vw, 380px)',
   viewBox: [280, 290],
   color: '#ffffff',
   haze: 'M 20 40 Q 55 150 165 175 T 285 295',
@@ -165,7 +165,7 @@ const summerTypography: ThemeTypography = {
   title: {
     family: 'Colo Pro', fallback: "'Lilita One', cursive", weight: 400,
     source: { type: 'file', url: coloProUrl, format: 'opentype' },
-    size: 'clamp(1.8rem, 5vw, 2.8rem)', letterSpacing: '0.04em', lineHeight: 1.2,
+    size: 'clamp(1.8rem, 5vw, 2.8rem)', mobileSize: '2.7rem', letterSpacing: '0.04em', lineHeight: 1.15,
   },
   tagline: {
     family: 'Colo Pro', fallback: "'Lilita One', cursive", weight: 400,
@@ -185,11 +185,11 @@ const summerTypography: ThemeTypography = {
 const winterTypography: ThemeTypography = {
   title: {
     family: 'Forum', fallback: 'serif', weight: 400, source: { type: 'google' },
-    size: 'clamp(1.8rem, 5vw, 3.4rem)', letterSpacing: '0.04em', lineHeight: 1.2, uppercase: true,
+    size: 'clamp(1.8rem, 5vw, 3.4rem)', mobileSize: '2.7rem', letterSpacing: '0.04em', lineHeight: 1.15, uppercase: true,
   },
   tagline: {
     family: 'Great Vibes', fallback: 'cursive', weight: 400, source: { type: 'google' },
-    size: 'clamp(1.4rem, 4vw, 2.5rem)', lineHeight: 1.1,
+    size: 'clamp(1.4rem, 4vw, 2.5rem)', mobileSize: '1.75rem', lineHeight: 1.1,
   },
   subtitle: {
     family: 'Forum', fallback: 'serif', weight: 400, source: { type: 'google' },

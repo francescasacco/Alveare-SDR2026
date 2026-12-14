@@ -55,9 +55,9 @@ const App: React.FC = () => {
       </header>
 
       <div
+        className="map-area"
         style={{
-          width: '100%',
-          maxWidth: `min(${MAP_MAX_WIDTH}px, 94vw)`,
+          ['--map-max-width' as string]: `${MAP_MAX_WIDTH}px`,
           position: 'relative',
           zIndex: 1,
           display: 'flex',

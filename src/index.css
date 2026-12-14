@@ -120,19 +120,45 @@ body {
   margin-top: 8px;
 }
 
+.break-mobile {
+  display: none;
+}
+
+.themed-text {
+  font-size: var(--font-size);
+}
+
+.map-area {
+  width: 100%;
+  max-width: min(var(--map-max-width), 94vw);
+}
+
 @media (max-width: 600px) {
   .page {
     justify-content: flex-start;
   }
 
   .page-header {
-    --subtitle-gap: 3vh;
-    margin-top: 7vh;
+    --subtitle-gap: 1vh;
+    margin-top: 4.5vh;
     margin-bottom: 8vh;
   }
 
   .page-footer {
     margin-top: 4vh;
+  }
+
+  .break-mobile {
+    display: inline;
+  }
+
+  .themed-text {
+    font-size: var(--font-size-mobile);
+  }
+
+  .map-area {
+    width: calc(100% + 14px);
+    max-width: none;
   }
 
   .decor-desktop {

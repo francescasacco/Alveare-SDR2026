@@ -34,6 +34,7 @@ const fitViewBoxToContent = (container: HTMLElement): string | null => {
 }
 
 interface TooltipState {
+  logoId: number
   label: string
   x: number
   y: number
@@ -119,6 +120,7 @@ const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
   const svgText = svg?.markup ?? null
   const [fittedRatio, setFittedRatio] = useState<string | null>(null)
   const [tooltip, setTooltip] = useState<TooltipState | null>(null)
+  const pointerType = useRef('mouse')
   useEffect(() => {
     let cancelled = false
     setSvg(null)
@@ -246,21 +248,52 @@ const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
     return logos.find(l => l.id === parseInt(g.getAttribute('data-logo-id') ?? '0')) ?? null
   }
 
+  const handlePointerDown = (e: React.PointerEvent) => {
+    pointerType.current = e.pointerType
+  }
+
   const handleClick = (e: React.MouseEvent) => {
     const logo = getLogo(e.target)
-    if (logo?.url && logo.url !== '#') {
+    if (!logo) {
+      setTooltip(null)
+      return
+    }
+    if (pointerType.current !== 'mouse' && logo.label && tooltip?.logoId !== logo.id) {
+      const hex = (e.target as Element).closest('[data-logo-id]')!.getBoundingClientRect()
+      setTooltip({ logoId: logo.id, label: logo.label, x: hex.left + hex.width / 2, y: hex.top + hex.height * 0.15 })
+      return
+    }
+    if (logo.url && logo.url !== '#') {
       window.open(logo.url, '_blank', 'noopener,noreferrer')
     }
   }
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
     const logo = getLogo(e.target)
     if (!logo || !logo.label) {
       if (tooltip) setTooltip(null)
       return
     }
-    setTooltip({ label: logo.label, x: e.clientX, y: e.clientY })
+    setTooltip({ logoId: logo.id, label: logo.label, x: e.clientX, y: e.clientY })
   }
+
+  const handlePointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') setTooltip(null)
+  }
+
+  useEffect(() => {
+    if (!tooltip) return
+    const dismiss = (e: Event) => {
+      if (!containerRef.current?.contains(e.target as Node)) setTooltip(null)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    window.addEventListener('scroll', dismiss, true)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      window.removeEventListener('scroll', dismiss, true)
+    }
+  }, [tooltip])
 
   const boxStyle: React.CSSProperties = {
     width: '100%',
@@ -279,12 +312,13 @@ const AlveareMap: React.FC<{ edition: Edition }> = ({ edition }) => {
         ref={containerRef}
         className="alveare-mount"
         style={boxStyle}
+        onPointerDown={handlePointerDown}
         onClick={handleClick}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setTooltip(null)}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         dangerouslySetInnerHTML={{ __html: svg.markup }}
       />
-      {tooltip && <Tooltip {...tooltip} />}
+      {tooltip && <Tooltip label={tooltip.label} x={tooltip.x} y={tooltip.y} />}
     </>
   )
 }

@@ -7,6 +7,9 @@ const KONAMI = [
   'b', 'a',
 ]
 
+const youtubeEmbedUrl = ({ youtubeId, start }: { youtubeId: string; start: number }) =>
+  `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&start=${start}&playsinline=1&rel=0`
+
 const CW = 700
 const CH = 430
 const DRIP_TOP = 162
@@ -356,6 +359,25 @@ const KonamiEaster: React.FC = () => {
           maxWidth: CW,
         }}
       />
+      {konami.music && (
+        <iframe
+          src={youtubeEmbedUrl(konami.music)}
+          title="Konami music"
+          allow="autoplay; encrypted-media"
+          aria-hidden="true"
+          tabIndex={-1}
+          style={{
+            position:      'fixed',
+            left:          0,
+            bottom:        0,
+            width:         1,
+            height:        1,
+            border:        0,
+            opacity:       0,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
     </div>
   )
 }

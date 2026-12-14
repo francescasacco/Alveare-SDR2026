@@ -109,8 +109,14 @@ export interface ParticlesConfig {
   mobile?: Partial<Pick<ParticlesConfig, 'count' | 'minSize' | 'maxSize'>>
 }
 
+export interface KonamiMusic {
+  youtubeId: string
+  start: number
+}
+
 export interface KonamiTheme {
   lines: string[]
+  music: KonamiMusic | null
   credit: string
   creditColor: string
   overlayBackground: string

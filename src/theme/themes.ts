@@ -66,6 +66,7 @@ const baseTheme: Omit<Theme, 'id' | 'label' | 'editionName' | 'typography'> = {
   particles: null,
   konami: {
     lines: ['PARTE DELLA CIURMA', "PARTE DELL'ALVEARE"],
+    music: { youtubeId: 'RVyJmhiJjA8', start: 14 },
     credit: 'By Francesca "Leia" Sacco',
     creditColor: 'rgba(255, 200, 80, 0.4)',
     overlayBackground: 'radial-gradient(ellipse at center, rgba(46,8,112,0.95) 0%, rgba(8,0,24,0.98) 70%)',
@@ -239,10 +240,10 @@ export const themes = {
       ...bottomHoneycombs,
     ],
     particles: {
-      count: 65,
+      count: 80,
       colors: ['#ffffff', '#fff0f0'],
-      minSize: 0.9,
-      maxSize: 2.6,
+      minSize: 1.1,
+      maxSize: 3.1,
       minSpeed: 0.3,
       maxSpeed: 0.7,
       drift: 0.4,
